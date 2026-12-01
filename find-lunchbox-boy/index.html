@@ -1100,7 +1100,7 @@ function drawBoyFace(g, cx, cy, s, t, mode, opt){
 const WORLD = { w: 1000, h: 801 };       // 배경 그림이 차지하는 월드 크기
 const CROWD_N = 870;                      // '상' 난이도 군중 수 (850~900)
 const BOX_W = 32, BOX_H = 48, BOX_OX = 16, BOX_OY = 42;
-const SSR = 2.4;                          // 스프라이트 슈퍼샘플
+const SSR = 3.0;                          // 스프라이트 슈퍼샘플
 const POSE_IDLE = 0, POSE_WALK_A = 1, POSE_WALK_B = 2, POSE_SIT = 3, POSE_COUNT = 4;
 
 /* --------------------------------------------------------------- 레시피 */
@@ -1838,12 +1838,13 @@ function drawBoat(b, t, i){
 }
 
 /* --------------------------------------------------------------- 캐릭터들 */
-const VEC_ZOOM = 2.0;
+const VEC_ZOOM = 99;   // 깊은 확대에서도 스프라이트 사용(성능) — 소년만 벡터
 let soloBoy = false;
+let forceSprites = false;
 function drawChars(t){
   applyWorldTransform();
   const padX = 34, padY = 46;
-  const vec = cam.scale > VEC_ZOOM;
+  const vec = cam.scale > VEC_ZOOM && !forceSprites;
   const list = world.chars;
 
   for (let i = 0; i < list.length; i++){
@@ -2044,7 +2045,7 @@ function drawFrame(){
    게임 상태 · 입력 · UI · 메인 루프
    ========================================================================= */
 
-const VAR_COUNT = 120;
+const VAR_COUNT = 104;
 
 const game = {
   state: 'playing',        // playing | winning | won
@@ -2455,16 +2456,16 @@ function drawMini(t){
 }
 
 /* ------------------------------------------------------- 적응형 해상도 */
-let qCheckAt = 0, qGoodSince = 0, qBusy = false, qArmedAt = 0, qCalibrated = false;
+let qCheckAt = 0, qGoodSince = 0, qBusy = false, qArmedAt = 0, qCalibrated = false, qFixed = false;
 function adaptQuality(now){
   if (!qArmedAt) qArmedAt = now + 2200;
-  if (now < qArmedAt || qBusy || now < qCheckAt) return;
+  if (qFixed || now < qArmedAt || qBusy || now < qCheckAt) return;
   qCheckAt = now + 1400;
   const fps = fpsAvg;
   // 긴급 하향만 (진동 방지: 올리지는 않음)
-  if (fps < 34 && renderQ > 0.6){
+  if (fps < 38 && renderQ > 0.56){
     qBusy = true;
-    renderQ = Math.max(0.6, renderQ - 0.1);
+    renderQ = Math.max(0.56, renderQ - 0.1);
     resize();
     setTimeout(() => { qBusy = false; }, 400);
   }
@@ -2637,7 +2638,11 @@ window.__game = {
   win(){ if (world.boy) onWin(world.boy); },
   petals(){ return petals.length; },
   quality(){ return renderQ; },
-  setQuality(q){ renderQ = clamp(q, 0.5, 1.2); resize(); },
+  setQuality(q){
+    if (q > 0){ renderQ = clamp(q, 0.5, 1.2); qFixed = true; }
+    else { qFixed = false; renderQ = clamp(Math.sqrt(Math.max(8, fpsAvg) / 56), 0.6, 1); }
+    resize();
+  },
   perfStart(){ perfAcc.bg = perfAcc.water = perfAcc.chars = perfAcc.etc = 0; perfAcc.n = 0; perfOn = true; },
   perfStop(){ perfOn = false; const n = Math.max(1, perfAcc.n);
     return { frames: perfAcc.n, bg: +(perfAcc.bg/n).toFixed(2), water: +(perfAcc.water/n).toFixed(2),
@@ -2652,6 +2657,7 @@ window.__game = {
     return { total: world.chars.length, feet_in_water: feet, body_over_water: body };
   },
   solo(on){ soloBoy = !!on; },
+  sprites(on){ forceSprites = !!on; },
   debugMask(on){ debugMaskOn = !!on; },
   perf(){ return { fps: fpsAvg }; }
 };
