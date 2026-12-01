@@ -1404,7 +1404,13 @@ function setState(c, st, r){
       const d = c.wander * (0.35 + Math.random() * 0.75);
       const tx = c.hx + Math.cos(a) * d;
       const ty = c.hy + Math.sin(a) * d * 0.75;
-      if (canStand(tx, ty)){ c.tx = tx; c.ty = ty; c.flip = tx < c.x; return; }
+      if (!canStand(tx, ty)) continue;
+      if (boyClear){
+        const dx2 = (tx - boyClear.x) / boyClear.r;
+        const dy2 = (ty - boyClear.y) / (boyClear.r * 1.5);
+        if (dx2 * dx2 + dy2 * dy2 < 1) continue;
+      }
+      c.tx = tx; c.ty = ty; c.flip = tx < c.x; return;
     }
     c.state = 'idle';
   }
@@ -1449,6 +1455,8 @@ function updateChar(c, dt, t){
 const world = {
   chars: [], boy: null, sorted: [], sortT: 0
 };
+// 소년 앞쪽은 다른 사람이 서지 않는다 (발견 가능성 보장)
+let boyClear = null;
 
 function buildWorld(seed, opt){
   opt = opt || {};
@@ -1513,6 +1521,7 @@ function buildWorld(seed, opt){
     chars.push(c); register(p.x, p.y);
   }
 
+  boyClear = { x: boyPos.x, y: boyPos.y + 8, r: 14 };
   const boy = makeChar(boyPos.x, boyPos.y, null, true);
   boy.state = 'look'; boy.flip = false;
   chars.push(boy);
@@ -1958,7 +1967,7 @@ function drawHalo(t, b){
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   ctx.beginPath(); ctx.arc(cx, cy, 30 * (0.9 + el * 0.12), 0, TAU);
-  ctx.lineWidth = 2.0; ctx.strokeStyle = 'rgba(255,226,140,' + (0.85 * el) + ')'; ctx.stroke();
+  ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,226,140,' + (0.45 * el) + ')'; ctx.stroke();
   for (let i = 0; i < 2; i++){
     const k = (((performance.now() - game.winAt) / 1400) + i * 0.5) % 1;
     ctx.beginPath(); ctx.arc(cx, cy, 18 + k * 52, 0, TAU);
