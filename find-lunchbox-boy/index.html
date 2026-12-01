@@ -101,8 +101,11 @@
   .pill.gold{ background:linear-gradient(180deg,#f6d98c,#e2b45c); color:#3b280f; }
   .spacer{ flex:1 1 auto; }
   .hudnote{
-    pointer-events:none; margin-top:1px; font-size:10px; font-weight:700; color:rgba(255,246,222,.82);
-    text-shadow:0 1px 3px rgba(20,14,6,.75); letter-spacing:-.2px;
+    pointer-events:none; margin-top:2px; font-size:10px; font-weight:700; color:rgba(255,246,222,.95);
+    letter-spacing:-.2px; padding:3px 11px; border-radius:99px;
+    background:linear-gradient(180deg, rgba(48,33,17,.62), rgba(32,21,10,.68));
+    border:1px solid rgba(214,178,110,.28);
+    box-shadow:0 2px 8px rgba(16,10,4,.35);
     opacity:1; transition:opacity .8s ease;
   }
   .hudnote.fade{ opacity:0; }
@@ -1931,7 +1934,7 @@ function drawHalo(t, b){
   const pulse = 1 + Math.sin(performance.now() / 420) * 0.07;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const r = (32 + el * 12) * pulse;
+  const r = (24 + el * 9) * pulse;
   const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
   g.addColorStop(0, 'rgba(255,244,196,' + (0.95 * el) + ')');
   g.addColorStop(0.28, 'rgba(255,214,110,' + (0.58 * el) + ')');
@@ -2151,7 +2154,7 @@ function onWin(c){
   fanfare();
   $('subState').textContent = '찾았어요!';
 
-  const targetScale = clamp(coverScale * 2.2, 2.05, 3.0);
+  const targetScale = clamp(coverScale * 2.75, 2.5, 3.15);
   const feetScreenY = vh * 0.56;
   const hw = vw / 2 / targetScale, hh = vh / 2 / targetScale;
   const tx = clamp(c.x, Math.min(hw, WORLD.w / 2), Math.max(WORLD.w - hw, WORLD.w / 2));
@@ -2159,8 +2162,8 @@ function onWin(c){
                    Math.min(hh, WORLD.h / 2), Math.max(WORLD.h - hh, WORLD.h / 2));
   tweenCam({ x: tx, y: ty, scale: targetScale }, 820);
 
-  burstPetals(c.x, c.y - 14 * c.scale, 120);
-  setTimeout(() => { if (game.state !== 'playing') burstPetals(c.x, c.y - 14 * c.scale, 60); }, 420);
+  burstPetals(c.x, c.y - 14 * c.scale, 105);
+  setTimeout(() => { if (game.state !== 'playing') burstPetals(c.x, c.y - 14 * c.scale, 50); }, 430);
 
   setTimeout(() => {
     if (game.state !== 'winning') return;
