@@ -1653,7 +1653,7 @@ function drawAmbient(t){
   for (const p of amb){
     if (!inView(p.x, p.y, 40)) continue;
     const s = worldToScreen(p.x, p.y);
-    const k = Math.min(2.4, Math.max(0.5, cam.scale * 0.9));
+    const k = Math.min(1.7, Math.max(0.5, cam.scale * 0.75));
     if (p.t === 'mote'){
       const a = 0.30 + 0.34 * (0.5 + 0.5 * Math.sin(t * 2.2 + p.ph));
       const r = p.sz * k * 1.5 * 3.2;
@@ -1972,18 +1972,20 @@ function drawHalo(t, b){
 /* ------------------------------------------------------- 꽃잎 / 별빛 팡파르 */
 const petals = [];
 const PETAL_COLORS = ['#ffe6a6', '#ffd06e', '#f6b6a0', '#ffeec9', '#e8bf6a', '#fff6dc', '#f3a3a3'];
-function burstPetals(x, y){
-  for (let i = 0; i < 90; i++){
+// 월드 좌표 기준 (카메라가 줌인해도 소년과 함께 터진다)
+function burstPetals(x, y, n){
+  const cnt = n || 110;
+  for (let i = 0; i < cnt; i++){
     const a = Math.random() * TAU;
-    const sp = 60 + Math.random() * 260;
+    const sp = 15 + Math.random() * 58;
     petals.push({
-      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60,
-      g: 130 + Math.random() * 120,
-      r: 2 + Math.random() * 4.2,
-      rot: Math.random() * TAU, vr: (Math.random() - .5) * 12,
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.9 - 26,
+      g: 32 + Math.random() * 26,
+      r: 0.26 + Math.random() * 0.52,
+      rot: Math.random() * TAU, vr: (Math.random() - .5) * 9,
       c: PETAL_COLORS[(Math.random() * PETAL_COLORS.length) | 0],
-      life: 0, max: 1.5 + Math.random() * 1.4,
-      star: Math.random() < 0.35, ph: Math.random() * TAU
+      life: 0, max: 1.7 + Math.random() * 1.5,
+      star: Math.random() < 0.38, ph: Math.random() * TAU
     });
   }
 }
@@ -2162,7 +2164,7 @@ function onWin(c){
                    Math.min(hh, WORLD.h / 2), Math.max(WORLD.h - hh, WORLD.h / 2));
   tweenCam({ x: tx, y: ty, scale: targetScale }, 820);
 
-  burstPetals(c.x, c.y - 14 * c.scale, 105);
+  burstPetals(c.x, c.y - 14 * c.scale, 120);
   setTimeout(() => { if (game.state !== 'playing') burstPetals(c.x, c.y - 14 * c.scale, 50); }, 430);
 
   setTimeout(() => {
